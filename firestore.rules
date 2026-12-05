@@ -1,0 +1,203 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.email == "xavierhatesgmail@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isNonEmptyString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isBoundedString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidCategory(cat) {
+      return cat in [
+        'BENDING_CALC',
+        'DIAGRAMS',
+        'PANELS',
+        'PULLING',
+        'PROJECTS',
+        'THEME_UI',
+        'CRASH_PERF',
+        'OTHER'
+      ];
+    }
+
+    function isValidSeverity(sev) {
+      return sev in ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+    }
+
+    function isValidStatus(st) {
+      return st in ['OPEN', 'TRIAGED', 'RESOLVED', 'WONT_FIX'];
+    }
+
+    function isValidThemeMode(mode) {
+      return mode in ['LIGHT', 'DARK'];
+    }
+
+    function isValidBugReportData(data) {
+      return data.keys().hasAll([
+          'reporterUid',
+          'reporterName',
+          'reporterEmail',
+          'title',
+          'description',
+          'stepsToReproduce',
+          'category',
+          'severity',
+          'status',
+          'releaseVersion',
+          'versionCode',
+          'deviceModel',
+          'androidVersion',
+          'activeTab',
+          'themeMode',
+          'attachmentAttached',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'reporterUid',
+          'reporterName',
+          'reporterEmail',
+          'title',
+          'description',
+          'stepsToReproduce',
+          'category',
+          'severity',
+          'status',
+          'releaseVersion',
+          'versionCode',
+          'deviceModel',
+          'androidVersion',
+          'activeTab',
+          'themeMode',
+          'attachmentAttached',
+          'triageNote',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.reporterUid)
+        && isNonEmptyString(data.reporterName, 1, 100)
+        && isBoundedString(data.reporterEmail, 254)
+        && isNonEmptyString(data.title, 3, 120)
+        && isNonEmptyString(data.description, 5, 2000)
+        && isBoundedString(data.stepsToReproduce, 2000)
+        && isValidCategory(data.category)
+        && isValidSeverity(data.severity)
+        && isValidStatus(data.status)
+        && isNonEmptyString(data.releaseVersion, 1, 32)
+        && data.versionCode is int
+        && data.versionCode >= 1
+        && data.versionCode <= 100000
+        && isNonEmptyString(data.deviceModel, 1, 120)
+        && isNonEmptyString(data.androidVersion, 1, 64)
+        && isNonEmptyString(data.activeTab, 1, 64)
+        && isValidThemeMode(data.themeMode)
+        && data.attachmentAttached is bool
+        && (!('triageNote' in data) || isBoundedString(data.triageNote, 1000))
+        && data.createdAt is timestamp
+        && data.createdAt <= request.time
+        && data.updatedAt is timestamp
+        && data.updatedAt <= request.time;
+    }
+
+    function hasImmutableBugFieldsUnchanged() {
+      return request.resource.data.reporterUid == resource.data.reporterUid
+        && request.resource.data.reporterName == resource.data.reporterName
+        && request.resource.data.reporterEmail == resource.data.reporterEmail
+        && request.resource.data.releaseVersion == resource.data.releaseVersion
+        && request.resource.data.versionCode == resource.data.versionCode
+        && request.resource.data.deviceModel == resource.data.deviceModel
+        && request.resource.data.androidVersion == resource.data.androidVersion
+        && request.resource.data.activeTab == resource.data.activeTab
+        && request.resource.data.themeMode == resource.data.themeMode
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    // ===============================================================
+    // Release Bug Reports Collection
+    // ===============================================================
+
+    match /bugReports/{reportId} {
+      allow get: if isAuthenticated()
+        && isValidId(reportId)
+        && (resource.data.reporterUid == request.auth.uid || isAdmin());
+
+      allow list: if isAuthenticated()
+        && (resource.data.reporterUid == request.auth.uid || isAdmin());
+
+      allow create: if isAuthenticated()
+        && isValidId(reportId)
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.status == 'OPEN'
+        && !('triageNote' in request.resource.data)
+        && isValidBugReportData(request.resource.data);
+
+      allow update: if isAuthenticated()
+        && isValidId(reportId)
+        && isValidBugReportData(request.resource.data)
+        && hasImmutableBugFieldsUnchanged()
+        && (
+          // Reporter can edit content while ticket is not closed
+          (
+            resource.data.reporterUid == request.auth.uid
+            && !(resource.data.status in ['RESOLVED', 'WONT_FIX'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'title',
+              'description',
+              'stepsToReproduce',
+              'category',
+              'severity',
+              'attachmentAttached',
+              'updatedAt'
+            ])
+          )
+          ||
+          // Verified release admin can triage status and leave notes
+          (
+            isAdmin()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'status',
+              'triageNote',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAuthenticated()
+        && isValidId(reportId)
+        && (
+          isAdmin()
+          || (resource.data.reporterUid == request.auth.uid && resource.data.status == 'OPEN')
+        );
+    }
+
+    // Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

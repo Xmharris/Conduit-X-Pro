@@ -18,39 +18,24 @@ enum class ConduitType(
 }
 
 /**
- * Standard trade sizes and internal diameters per NEC Chapter 9, Table 4.
+ * Standard trade sizes and 90-degree stub take-up deducts (in inches).
  */
 enum class ConduitSize(
     val label: String,
     val nominalInches: Double,
-    val emtInternalDiameter: Double,
-    val imcInternalDiameter: Double,
-    val rigidInternalDiameter: Double,
-    // 90-degree Take-up (stub deduct) in inches
     val emtTakeUp: Double,
     val imcTakeUp: Double,
     val rigidTakeUp: Double
 ) {
-    HALF("1/2\"", 0.5, 0.622, 0.660, 0.632, 5.0, 6.0, 6.0),
-    THREE_QUARTERS("3/4\"", 0.75, 0.824, 0.869, 0.836, 6.0, 8.0, 8.0),
-    ONE("1\"", 1.0, 1.049, 1.105, 1.063, 8.0, 10.0, 10.0),
-    ONE_AND_ONE_FOURTH("1-1/4\"", 1.25, 1.380, 1.448, 1.394, 11.0, 12.5, 13.0),
-    ONE_AND_HALF("1-1/2\"", 1.5, 1.610, 1.683, 1.624, 13.0, 14.5, 15.0),
-    TWO("2\"", 2.0, 2.067, 2.150, 2.083, 15.0, 17.0, 18.0),
-    TWO_AND_HALF("2-1/2\"", 2.5, 2.731, 2.557, 2.469, 18.0, 20.0, 21.0),
-    THREE("3\"", 3.0, 3.356, 3.176, 3.068, 21.0, 24.0, 25.0),
-    FOUR("4\"", 4.0, 4.334, 4.166, 4.026, 28.0, 30.0, 32.0);
-
-    fun getInternalDiameter(type: ConduitType): Double = when (type) {
-        ConduitType.EMT -> emtInternalDiameter
-        ConduitType.IMC -> imcInternalDiameter
-        ConduitType.RIGID -> rigidInternalDiameter
-    }
-
-    fun getTotalAreaSqIn(type: ConduitType): Double {
-        val radius = getInternalDiameter(type) / 2.0
-        return Math.PI * radius * radius
-    }
+    HALF("1/2\"", 0.5, 5.0, 6.0, 6.0),
+    THREE_QUARTERS("3/4\"", 0.75, 6.0, 8.0, 8.0),
+    ONE("1\"", 1.0, 8.0, 10.0, 10.0),
+    ONE_AND_ONE_FOURTH("1-1/4\"", 1.25, 11.0, 12.5, 13.0),
+    ONE_AND_HALF("1-1/2\"", 1.5, 13.0, 14.5, 15.0),
+    TWO("2\"", 2.0, 15.0, 17.0, 18.0),
+    TWO_AND_HALF("2-1/2\"", 2.5, 18.0, 20.0, 21.0),
+    THREE("3\"", 3.0, 21.0, 24.0, 25.0),
+    FOUR("4\"", 4.0, 28.0, 30.0, 32.0);
 
     fun getTakeUp(type: ConduitType): Double = when (type) {
         ConduitType.EMT -> emtTakeUp

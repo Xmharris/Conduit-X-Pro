@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Conduit X Pro"
+rootProject.name = "YouConduit"
 
 include(":app")

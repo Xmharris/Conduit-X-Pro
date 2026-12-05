@@ -1,6 +1,6 @@
 {
-  "name": "Conduit X Pro",
-  "description": "Professional conduit bending calculator for EMT, IMC, and Rigid conduit with precision 3-point saddles, offsets, kicks, electric benders, panel colors, pulling notes, and exportable cut sheets.",
+  "name": "YouConduit",
+  "description": "Precision conduit bending calculator for EMT, IMC, and Rigid conduit with 3-point & 4-point saddles, offsets, kicks, electric bender math, panel wire colors, circuit pulling notes, cut sheets, and a release tester bug portal.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

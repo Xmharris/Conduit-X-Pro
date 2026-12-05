@@ -3,23 +3,23 @@ package com.example.data
 import android.content.Context
 import android.content.Intent
 import com.example.calculator.FractionFormatter
-import com.example.model.*
+import com.example.model.CircuitColorInfo
+import com.example.model.CircuitPullCalculation
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
 
 object ProjectReportGenerator {
 
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
 
     /**
-     * Generates a formatted cut sheet report for a project and its saved bends,
-     * with optional wire fill, box fill, panel schedule, and circuit pulling notes.
+     * Generates a formatted YouConduit cut sheet report for a project and its saved bends,
+     * with optional panel schedule and circuit pulling notes.
      */
     fun generateCutSheetReport(
         project: ProjectEntity,
         bends: List<SavedBendEntity>,
-        wireFillResult: WireFillResult? = null,
-        boxFillResult: BoxFillResult? = null,
         panelCircuits: List<CircuitColorInfo>? = null,
         pullingCalc: CircuitPullCalculation? = null
     ): String {
@@ -27,7 +27,7 @@ object ProjectReportGenerator {
         val dateStr = dateFormat.format(Date(project.createdTimestamp))
 
         sb.appendLine("==================================================")
-        sb.appendLine("            CONDUIT PRO - CUT SHEET REPORT        ")
+        sb.appendLine("             YOUCONDUIT - CUT SHEET               ")
         sb.appendLine("==================================================")
         sb.appendLine("PROJECT : ${project.name.uppercase()}")
         if (project.location.isNotBlank()) {
@@ -73,7 +73,7 @@ object ProjectReportGenerator {
             }
         }
 
-        if (panelCircuits != null && panelCircuits.isNotEmpty()) {
+        if (!panelCircuits.isNullOrEmpty()) {
             sb.appendLine("--------------------------------------------------")
             sb.appendLine("--- PANEL CIRCUIT NUMBER & WIRE COLORS ---")
             panelCircuits.forEach { ckt ->
@@ -87,54 +87,27 @@ object ProjectReportGenerator {
             sb.appendLine("--- CIRCUIT PULLING & TENSION NOTES ---")
             sb.appendLine("  Run Length  : ${pullingCalc.conduitLengthFeet} ft")
             sb.appendLine("  Total Bends : ${pullingCalc.cumulativeDegrees.toInt()}° (${if (pullingCalc.isOver360Rule) "VIOLATION > 360°" else "NEC Compliant <= 360°"})")
-            sb.appendLine("  Wire/Ckt    : ${String.format("%.1f", pullingCalc.totalLengthPerConductorFeet)} ft")
-            sb.appendLine("  Total Spool : ${String.format("%.0f", pullingCalc.totalWireFeetNeeded)} ft")
-            sb.appendLine("  Lube Est.   : ~${String.format("%.2f", pullingCalc.estimatedLubeGallons)} gal")
-            sb.appendLine("  Max Tension : ${String.format("%.0f", pullingCalc.maxTensionLbs)} lbs")
-            sb.appendLine()
-        }
-
-        if (wireFillResult != null) {
-            sb.appendLine("--------------------------------------------------")
-            sb.appendLine("--- WIRE FILL CALCULATION (NEC CH 9) ---")
-            sb.appendLine("  Conduit    : ${wireFillResult.conduitType.title} ${wireFillResult.conduitSize.label}")
-            sb.appendLine("  Total Area : ${String.format("%.4f", wireFillResult.totalConduitArea)} sq in")
-            sb.appendLine("  Total Wires: ${wireFillResult.totalWireCount}")
-            sb.appendLine("  Wires Area : ${String.format("%.4f", wireFillResult.totalConductorArea)} sq in")
-            sb.appendLine("  Allowable  : ${String.format("%.4f", wireFillResult.allowableArea)} sq in (${wireFillResult.maxAllowedPercent.toInt()}%)")
-            sb.appendLine("  Fill Pct   : ${String.format("%.1f", wireFillResult.actualFillPercent)}%")
-            sb.appendLine("  Status     : ${wireFillResult.compliance.label}")
-            sb.appendLine()
-        }
-
-        if (boxFillResult != null) {
-            sb.appendLine("--------------------------------------------------")
-            sb.appendLine("--- BOX FILL CALCULATION (NEC 314.16) ---")
-            sb.appendLine("  Box Type   : ${boxFillResult.boxType.label}")
-            sb.appendLine("  Capacity   : ${String.format("%.1f", boxFillResult.totalCapacityCuIn)} cu in")
-            sb.appendLine("  Required   : ${String.format("%.1f", boxFillResult.totalRequiredCuIn)} cu in")
-            sb.appendLine("  Margin     : ${String.format("%.1f", boxFillResult.remainingCuIn)} cu in")
-            sb.appendLine("  Status     : ${boxFillResult.compliance.label}")
+            sb.appendLine("  Wire/Ckt    : ${String.format(Locale.US, "%.1f", pullingCalc.totalLengthPerConductorFeet)} ft")
+            sb.appendLine("  Total Spool : ${String.format(Locale.US, "%.0f", pullingCalc.totalWireFeetNeeded)} ft")
+            sb.appendLine("  Lube Est.   : ~${String.format(Locale.US, "%.2f", pullingCalc.estimatedLubeGallons)} gal")
+            sb.appendLine("  Max Tension : ${String.format(Locale.US, "%.0f", pullingCalc.maxTensionLbs)} lbs")
             sb.appendLine()
         }
 
         sb.appendLine("==================================================")
-        sb.appendLine("Report generated by Conduit Pro Calculator")
+        sb.appendLine("Generated by YouConduit")
         sb.appendLine("==================================================")
 
         return sb.toString()
     }
 
-    /**
-     * Share report using Android Intent
-     */
     fun shareReport(context: Context, reportText: String, subject: String) {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, subject)
             putExtra(Intent.EXTRA_TEXT, reportText)
         }
-        val chooser = Intent.createChooser(intent, "Share Conduit Cut Sheet")
+        val chooser = Intent.createChooser(intent, "Share YouConduit Cut Sheet")
         context.startActivity(chooser)
     }
 }

@@ -1,8 +1,24 @@
 <resources>
-    <string name="app_name">Conduit X Pro</string>
+    <string name="app_name">YouConduit</string>
     <string name="theme_toggle_light">Switch to Light Mode</string>
     <string name="theme_toggle_dark">Switch to Dark Mode</string>
     <string name="theme_mode_light">Light</string>
     <string name="theme_mode_dark">Dark</string>
     <string name="quick_reference">Quick Reference</string>
+    <string name="bug_portal_title">Tester Bug Portal</string>
+    <string name="bug_portal_action">Open Tester Bug Report Portal</string>
+    <string name="bug_portal_back">Return to Calculator</string>
+    <string name="bug_portal_sign_in_title">Release v3.0 Tester Access</string>
+    <string name="bug_portal_sign_in_body">Sign in with your Google tester account to submit release bug reports, track ticket status in real time, and sync diagnostics to the engineering queue.</string>
+    <string name="bug_portal_sign_in_button">Sign in with Google</string>
+    <string name="bug_portal_sign_out">Sign Out</string>
+    <string name="bug_portal_tab_submit">Report Bug</string>
+    <string name="bug_portal_tab_reports">Tickets</string>
+    <string name="bug_portal_tab_assets">Assets</string>
+    <string name="bug_portal_submit_button">Submit Bug Report</string>
+    <string name="bug_portal_share_diag">Share Diagnostic Package</string>
+    <string name="bug_portal_attach_screenshot">Attach Screenshot</string>
+    <string name="bug_portal_remove_screenshot">Remove Screenshot</string>
+    <string name="bug_portal_delete_ticket">Withdraw Ticket</string>
+    <string name="bug_portal_admin_badge">RELEASE ADMIN</string>
 </resources>

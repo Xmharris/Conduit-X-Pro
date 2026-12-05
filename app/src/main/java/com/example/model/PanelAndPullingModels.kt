@@ -218,3 +218,29 @@ data class CircuitPullCalculation(
     val isOver360Rule: Boolean,
     val pullingChecklist: List<String>
 )
+
+/**
+ * Conductor gauges and THHN cross-sectional area (sq in) used for pulling tension estimates
+ */
+enum class WireGauge(
+    val label: String,
+    val thhnAreaSqIn: Double
+) {
+    AWG_14("14 AWG", 0.0097),
+    AWG_12("12 AWG", 0.0133),
+    AWG_10("10 AWG", 0.0211),
+    AWG_8("8 AWG", 0.0366),
+    AWG_6("6 AWG", 0.0507),
+    AWG_4("4 AWG", 0.0824),
+    AWG_3("3 AWG", 0.0973),
+    AWG_2("2 AWG", 0.1158),
+    AWG_1("1 AWG", 0.1562),
+    AWG_1_0("1/0 AWG", 0.1855),
+    AWG_2_0("2/0 AWG", 0.2223),
+    AWG_3_0("3/0 AWG", 0.2679),
+    AWG_4_0("4/0 AWG", 0.3237),
+    KCMIL_250("250 kcmil", 0.3970),
+    KCMIL_350("350 kcmil", 0.5242),
+    KCMIL_500("500 kcmil", 0.7073)
+}
+

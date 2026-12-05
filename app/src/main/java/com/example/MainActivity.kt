@@ -53,7 +53,7 @@ enum class AppTab(
     PROJECTS("Projects", Icons.Filled.ContentPaste, Icons.Outlined.ContentPaste, "tab_projects")
 }
 
-private const val PREFS_NAME = "conduit_x_pro_prefs"
+private const val PREFS_NAME = "youconduit_prefs"
 private const val KEY_THEME_OVERRIDE = "theme_override" // "light", "dark", or null
 
 class MainActivity : ComponentActivity() {
@@ -93,7 +93,7 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
 
-            MyApplicationTheme(darkTheme = isDark) {
+            YouConduitTheme(darkTheme = isDark) {
                 MainAppScreen(
                     database = database,
                     isDarkTheme = isDark,
@@ -119,6 +119,16 @@ fun MainAppScreen(
 ) {
     var currentTab by remember { mutableStateOf(AppTab.BENDING) }
     var showQuickRefSheet by remember { mutableStateOf(false) }
+    var showBugPortal by remember { mutableStateOf(false) }
+
+    if (showBugPortal) {
+        BugReportPortalScreen(
+            activeTabName = currentTab.title,
+            isDarkTheme = isDarkTheme,
+            onBack = { showBugPortal = false }
+        )
+        return
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -143,12 +153,12 @@ fun MainAppScreen(
                         }
                         Column {
                             Text(
-                                text = "CONDUIT X PRO",
+                                text = "YOUCONDUIT",
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.titleSmall.copy(
                                     fontWeight = FontWeight.Bold,
-                                    letterSpacing = 1.sp,
+                                    letterSpacing = 1.2.sp,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                             )
@@ -175,6 +185,17 @@ fun MainAppScreen(
                         onToggle = onToggleTheme,
                         modifier = Modifier.padding(end = 2.dp)
                     )
+
+                    IconButton(
+                        onClick = { showBugPortal = true },
+                        modifier = Modifier.testTag("action_bug_portal")
+                    ) {
+                        Icon(
+                            Icons.Outlined.BugReport,
+                            contentDescription = stringResource(R.string.bug_portal_action),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
 
                     IconButton(
                         onClick = { showQuickRefSheet = true },

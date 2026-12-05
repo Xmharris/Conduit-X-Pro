@@ -1,0 +1,122 @@
+{
+  "entities": {
+    "BugReport": {
+      "title": "BugReport",
+      "description": "Release tester bug report submitted for YouConduit with automatic build and device diagnostics.",
+      "type": "object",
+      "properties": {
+        "reporterUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the tester who submitted the report"
+        },
+        "reporterName": {
+          "type": "string",
+          "description": "Display name of the submitting tester"
+        },
+        "reporterEmail": {
+          "type": "string",
+          "description": "Email address of the submitting tester"
+        },
+        "title": {
+          "type": "string",
+          "description": "Concise bug summary"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed bug description and observed vs expected behavior"
+        },
+        "stepsToReproduce": {
+          "type": "string",
+          "description": "Numbered or freeform reproduction steps"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "BENDING_CALC",
+            "DIAGRAMS",
+            "PANELS",
+            "PULLING",
+            "PROJECTS",
+            "THEME_UI",
+            "CRASH_PERF",
+            "OTHER"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["OPEN", "TRIAGED", "RESOLVED", "WONT_FIX"]
+        },
+        "releaseVersion": {
+          "type": "string",
+          "description": "App versionName at submission time (e.g. 3.0)"
+        },
+        "versionCode": {
+          "type": "integer",
+          "description": "App versionCode at submission time"
+        },
+        "deviceModel": {
+          "type": "string",
+          "description": "Android manufacturer and model"
+        },
+        "androidVersion": {
+          "type": "string",
+          "description": "Android OS release and API level"
+        },
+        "activeTab": {
+          "type": "string",
+          "description": "Screen or tab active when the tester opened the portal"
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["LIGHT", "DARK"]
+        },
+        "attachmentAttached": {
+          "type": "boolean",
+          "description": "Whether the tester attached a local screenshot for reference/export"
+        },
+        "triageNote": {
+          "type": "string",
+          "description": "Optional release maintainer triage note"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "reporterUid",
+        "reporterName",
+        "reporterEmail",
+        "title",
+        "description",
+        "stepsToReproduce",
+        "category",
+        "severity",
+        "status",
+        "releaseVersion",
+        "versionCode",
+        "deviceModel",
+        "androidVersion",
+        "activeTab",
+        "themeMode",
+        "attachmentAttached",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "bugReports/{reportId}": {
+      "schema": { "$ref": "#/entities/BugReport" },
+      "description": "Release bug reports isolated per submitting tester with verified release admin triage access."
+    }
+  }
+}
